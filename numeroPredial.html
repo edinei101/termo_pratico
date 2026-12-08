@@ -2,245 +2,707 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vistoria de Subdivisão e Numeração - SEMURFH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { 
-            --blue-semur: rgb(44, 62, 80); 
-            --gray-light: rgb(238, 238, 238); 
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --bg-app: #e2e8f0;
+            --bg-sidebar: #f8fafc;
+            --surface: #ffffff;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --purple: #7c3aed;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-doc: 0 20px 45px rgba(15, 23, 42, 0.22);
         }
-        
-        /* Layout Geral (Tela) */
-        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f1f2f6; display: flex; gap: 20px; padding: 20px; margin: 0; }
-        
-        .panel { flex: 0 0 360px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: fit-content; max-height: 95vh; overflow-y: auto; position: sticky; top: 20px; }
-        
-        .accordion { background-color: var(--gray-light); color: #333; cursor: pointer; padding: 12px; width: 100%; border: 1px solid #ddd; text-align: left; font-size: 13px; font-weight: bold; border-radius: 6px; margin-top: 5px; display: flex; justify-content: space-between; align-items: center; }
-        .active, .accordion:hover { background-color: var(--blue-semur); color: white; }
-        .panel-content { padding: 0 10px; background-color: white; max-height: 0; overflow: hidden; transition: max-height 0.2s ease-out; border-left: 2px solid var(--blue-semur); }
-        
-        .group-box { padding: 10px 0; }
-        label { display: block; font-size: 10px; font-weight: bold; margin-bottom: 3px; color: var(--blue-semur); text-transform: uppercase; }
-        input, select, textarea { width: 100%; padding: 7px; border: 1.5px solid #dcdde1; border-radius: 6px; font-size: 13px; box-sizing: border-box; margin-bottom: 8px; font-family: inherit; }
-        .row-flex { display: flex; gap: 8px; margin-bottom: 4px; }
-        .row-flex div { flex: 1; }
 
-        /* Documento Preview */
-        .preview-container { flex: 1; background: #ced6e0; padding: 20px; display: flex; justify-content: center; }
-        
-        .document { 
-            background: white; 
-            width: 210mm; 
-            min-height: 297mm; 
-            padding: 0.8cm 1.5cm 1.2cm 2.5cm; 
-            box-shadow: 0 0 20px rgba(0,0,0,0.3); 
-            box-sizing: border-box; 
-            position: relative; 
-            color: #000;
+        * { box-sizing: border-box; }
+
+        /* Layout Geral (Tela) */
+        body { 
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif; 
+            background-color: var(--bg-app); 
+            color: var(--text-main);
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            flex-direction: column;
+            height: 100vh;
             overflow: hidden;
         }
-        
-        .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; margin-bottom: 10px; }
-        .logo-img { width: 80px; height: auto; }
-        .logo-img-large { width: 160px; height: auto; }
-        .logo-right { text-align: right; }
-        .td-text { text-align: center; vertical-align: middle; }
-        .td-text h2 { font-size: 16px; margin: 0; text-transform: uppercase; }
-        .td-text h3 { font-size: 14px; margin: 2px 0; font-weight: normal; }
 
-        .doc-title { text-align: center; font-weight: bold; text-decoration: underline; margin: 10px 0; font-size: 18px; }
+        /* Topbar Moderna */
+        .app-topbar {
+            height: 62px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: #ffffff;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+            z-index: 100;
+            flex-shrink: 0;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+
+        .app-brand {
+            display: flex;
+            flex-direction: column;
+        }
+        .app-brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge-org {
+            background: var(--accent);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+        .app-brand-sub {
+            font-size: 11.5px;
+            color: #94a3b8;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 12.5px;
+            color: #ffffff;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-top:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-top:active { transform: translateY(0); }
+
+        .btn-save { background: var(--accent); }
+        .btn-open { background: var(--purple); }
+        .btn-clear { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #f1f5f9; }
+        .btn-clear:hover { background: var(--warning); border-color: var(--warning); color: #fff; }
+        .btn-print { background: var(--success); padding: 9px 18px; font-weight: 700; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35); }
+
+        /* Workspace Split */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: calc(100vh - 62px);
+        }
+
+        /* Painel Lateral (Formulário) */
+        .panel { 
+            flex: 0 0 420px; 
+            background: var(--bg-sidebar); 
+            border-right: 1px solid var(--border);
+            padding: 16px 18px 28px 18px; 
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel::-webkit-scrollbar { width: 6px; }
+        .panel::-webkit-scrollbar-track { background: transparent; }
+        .panel::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .panel::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .panel-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 2px 4px 2px;
+        }
+        .panel-intro span {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        /* Card Fixo de Identificação do Fiscal */
+        .fiscal-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px 4px 14px;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        /* Cards de Seção (Acordeão Moderno) */
+        .acc-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+        }
+        .acc-card:hover { border-color: #cbd5e1; }
+        
+        .aba-retratil { 
+            background-color: var(--surface); 
+            color: var(--text-main); 
+            cursor: pointer; 
+            padding: 12px 14px; 
+            width: 100%; 
+            border: none; 
+            text-align: left; 
+            font-size: 12.5px; 
+            font-weight: 700; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            transition: background-color 0.2s, color 0.2s;
+            font-family: inherit;
+        }
+        .aba-retratil:hover { background-color: #f1f5f9; }
+        .aba-retratil.active { 
+            background-color: #f0f9ff; 
+            color: var(--accent-hover);
+            border-bottom: 1px solid #bae6fd;
+        }
+
+        .acc-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .acc-step-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .aba-retratil.active .acc-step-badge {
+            background: var(--accent);
+            color: #ffffff;
+        }
+        .acc-chevron {
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+        .aba-retratil.active .acc-chevron {
+            transform: rotate(180deg);
+            color: var(--accent-hover);
+        }
+
+        .conteudo-aba { 
+            padding: 12px 14px 10px 14px; 
+            display: none; 
+            background-color: var(--surface); 
+        }
+
+        label { 
+            display: block; 
+            font-size: 11px; 
+            font-weight: 600; 
+            margin-bottom: 5px; 
+            color: #334155; 
+            letter-spacing: 0.01em;
+        }
+        
+        input[type="text"], input[type="date"], input[type="time"], select, textarea { 
+            width: 100%; 
+            padding: 8px 11px; 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-sm); 
+            font-size: 13px; 
+            color: var(--text-main);
+            background-color: #ffffff;
+            margin-bottom: 10px; 
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Destaque visual sutil para campos preenchidos */
+        input.has-value, textarea.has-value {
+            background-color: #f0f9ff;
+            border-color: #7dd3fc;
+        }
+
+        .row-flex { display: flex; gap: 8px; }
+        .row-flex > div, .row-flex > input { flex: 1; }
+
+        .sub-card {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .sub-card-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-hover);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .divider-line {
+            border: 0;
+            border-top: 1px dashed #cbd5e1;
+            margin: 10px 0 12px 0;
+        }
+
+        /* Estilo das Checkboxes de Divisas */
+        .checkbox-group { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+        .checkbox-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 12.5px; 
+            font-weight: 500; 
+            color: #334155; 
+            cursor: pointer; 
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: background 0.15s;
+            margin-bottom: 0;
+        }
+        .checkbox-item:hover { background: #e2e8f0; }
+        .checkbox-item input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+        /* Toast Flutuante Moderno */
+        .toast-msg { 
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: none; 
+            background: #0f172a; 
+            color: white; 
+            padding: 12px 18px; 
+            border-radius: var(--radius-md); 
+            font-size: 13px; 
+            font-weight: 600; 
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            z-index: 9999;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Área de Visualização do Documento (Mesa de Trabalho) */
+        .preview-container { 
+            flex: 1; 
+            background-color: #cbd5e1;
+            background-image: radial-gradient(#94a3b8 0.85px, transparent 0.85px);
+            background-size: 18px 18px;
+            padding: 24px 32px 48px 32px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            overflow-y: auto;
+        }
+
+        .preview-toolbar {
+            width: 210mm;
+            max-width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-sm);
+            font-size: 11.5px;
+            color: #475569;
+            font-weight: 600;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 6px;
+        }
+
+        /* Folha Oficial A4 */
+        .document { 
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: white; 
+            width: 210mm; 
+            height: 297mm; 
+            padding: 1.0cm 1.5cm 0.8cm 2.5cm; 
+            box-shadow: var(--shadow-doc); 
+            box-sizing: border-box; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column;
+            overflow: hidden;
+            color: #000;
+            flex-shrink: 0;
+        }
+        
+        .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; margin-bottom: 8px; }
+        .logo-img { width: 75px; height: auto; object-fit: contain; }
+        .logo-img-large { width: 150px; height: auto; object-fit: contain; }
+        .logo-right { text-align: right; }
+        .td-text { text-align: center; vertical-align: middle; line-height: 1.15; }
+        .td-text h2 { font-size: 15px; margin: 0; text-transform: uppercase; }
+        .td-text h3 { font-size: 13px; margin: 2px 0 0 0; font-weight: normal; }
+
+        .doc-title { text-align: center; font-weight: bold; text-decoration: underline; margin: 10px 0; font-size: 17px; }
         
         .doc-body p { 
-            margin: 8px 0; 
+            margin: 6px 0; 
             line-height: 1.4; 
             text-align: justify; 
-            font-size: 14px; 
+            font-size: 14.5px; 
             text-indent: 1.25cm; 
         }
 
         .no-indent { text-indent: 0 !important; }
-        .loc-center { text-align: center !important; font-weight: bold; background: #f2f2f2; border: 1px solid #000; margin: 10px 0 !important; text-indent: 0 !important; padding: 5px; }
+        .loc-center { text-align: center !important; font-weight: bold; margin: 12px 0 !important; font-size: 15px; border: 1px solid #000; background: #f2f2f2; padding: 5px; text-indent: 0 !important; }
 
-        .signature { margin-top: 40px; text-align: center; font-size: 14px; page-break-inside: avoid; font-weight: normal; }
-        .signature p { margin: 1px 0; }
+        #out_data_footer { text-align: right; margin-top: 15px; margin-bottom: 5px; font-size: 14.5px; display: block; width: 100%; font-weight: normal; }
+        .signature { margin-top: 30px; text-align: center; font-size: 13.5px; color: black; page-break-inside: avoid; }
+        .signature p { margin: 1px 0; line-height: 1.15; text-indent: 0 !important; }
         
         .footer-note { position: absolute; bottom: 0.8cm; left: 2.5cm; right: 1.5cm; text-align: center; font-size: 10px; border-top: 1px solid #000; padding-top: 5px; }
 
         @media print {
-            @page { size: A4; margin: 0; }
+            @page { size: A4 portrait; margin: 0; }
             html, body { 
                 width: 210mm;
-                height: 296mm;
-                background: none; 
+                height: 297mm;
+                background: none !important; 
                 padding: 0; 
                 margin: 0; 
                 display: block; 
                 overflow: hidden;
             }
-            .panel { display: none; }
-            .preview-container { padding: 0; background: none; display: block; }
+            .app-topbar, .panel, .preview-toolbar, .toast-msg { display: none !important; }
+            .workspace { display: block; height: auto; overflow: visible; }
+            .preview-container { padding: 0; margin: 0; background: none !important; display: block; overflow: visible; }
             .document { 
                 box-shadow: none; 
                 margin: 0; 
                 border: none; 
                 width: 210mm; 
-                height: 296mm; 
-                min-height: unset;
+                height: 297mm; 
+                min-height: 297mm;
+                max-height: 297mm;
                 page-break-after: avoid;
                 page-break-inside: avoid;
+                overflow: hidden;
             }
         }
     </style>
 </head>
 <body>
 
-<div class="panel">
-    <a href="index.html" style="background:#95a5a6; color:white; padding:8px 12px; border-radius:5px; text-decoration:none; font-size:12px; font-weight:bold; display:block; text-align:center; margin-bottom:15px;">⬅ VOLTAR AO MENU</a>
-    
-    <button class="accordion">1. FISCAL E DATAS</button>
-    <div class="panel-content">
-        <div class="group-box">
+<!-- BARRA SUPERIOR FIXA -->
+<header class="app-topbar">
+    <div class="topbar-left">
+        <a href="index.html" class="btn-back" title="Voltar ao Menu Principal">
+            <span>←</span> Menu
+        </a>
+        <div class="app-brand">
+            <div class="app-brand-title">
+                Vistoria de Subdivisão e Numeração
+                <span class="badge-org">SEMURFH</span>
+            </div>
+            <span class="app-brand-sub">Prefeitura Municipal de Ji-Paraná • Termo de Vistoria Circunstanciado</span>
+        </div>
+    </div>
+
+    <div class="topbar-actions">
+        <button type="button" class="btn-top btn-save" onclick="salvarRascunhoArquivo()">💾 Salvar Rascunho</button>
+        <button type="button" class="btn-top btn-open" onclick="document.getElementById('input_abrir_rascunho').click()">📂 Abrir Rascunho</button>
+        <input type="file" id="input_abrir_rascunho" accept=".json" style="display: none;" onchange="abrirRascunhoArquivo(event)">
+        <button type="button" class="btn-top btn-clear" onclick="limparFormulario(true)">🧹 Limpar Tudo</button>
+        <button type="button" class="btn-top btn-print" onclick="prepararEImprimir()">🖨️ Gerar Documento / PDF</button>
+    </div>
+</header>
+
+<div id="toast_msg" class="toast-msg"></div>
+
+<div class="workspace">
+    <!-- PAINEL LATERAL DE PREENCHIMENTO -->
+    <aside class="panel" id="main_panel">
+        <div class="panel-intro">
+            <span>Identificação e Etapas</span>
+            <span>4 Seções</span>
+        </div>
+
+        <!-- Card Fixo: Fiscal e Datas -->
+        <div class="fiscal-card">
             <label>Fiscal Responsável</label>
             <select id="sel_fiscal" onchange="update()"></select>
+
             <label>Data do Documento</label>
             <input type="date" id="in_data_doc" oninput="update()">
-            <label>Data/Hora da Vistoria</label>
+
+            <label>Data e Hora da Vistoria</label>
             <div class="row-flex">
                 <input type="date" id="rel_data" oninput="update()">
                 <input type="time" id="rel_hora" oninput="update()">
             </div>
         </div>
-    </div>
 
-    <button class="accordion">2. PROCESSO E INTERESSADO</button>
-    <div class="panel-content">
-        <div class="group-box">
-            <label>Nº Processo</label>
-            <input type="text" id="in_proc" oninput="update()">
-            <label>Nome do Interessado(a)</label>
-            <input type="text" id="in_nome" oninput="update()">
-            <label>Assunto</label>
-            <input type="text" id="in_assunto" value="VERIFICAÇÃO DE SUBDIVISÃO E NUMERAÇÃO PREDIAL" oninput="update()">
-        </div>
-    </div>
-
-    <button class="accordion">3. LOCALIZAÇÃO</button>
-    <div class="panel-content">
-        <div class="group-box">
-            <div class="row-flex">
-                <input type="text" id="loc_setor" placeholder="Setor" oninput="update()">
-                <input type="text" id="loc_quadra" placeholder="Quadra" oninput="update()">
-                <input type="text" id="loc_lote" placeholder="Lote" oninput="update()" onkeyup="definirNomeArquivo()">
+        <!-- 1. PROCESSO E INTERESSADO -->
+        <div class="acc-card">
+            <button type="button" class="aba-retratil">
+                <span class="acc-title-wrap"><span class="acc-step-badge">1</span> Processo e Interessado</span>
+                <span class="acc-chevron">▾</span>
+            </button>
+            <div class="conteudo-aba">
+                <label>Nº Processo</label>
+                <input type="text" id="in_proc" placeholder="Ex: 000/2026" oninput="update()">
+                <label>Nome do Interessado(a)</label>
+                <input type="text" id="in_nome" placeholder="Nome Completo" oninput="update()">
+                <label>Assunto</label>
+                <input type="text" id="in_assunto" value="VERIFICAÇÃO DE SUBDIVISÃO E NUMERAÇÃO PREDIAL" oninput="update()">
             </div>
         </div>
-    </div>
 
-    <button class="accordion">4. DOCUMENTAÇÃO (DESPACHO / MAPA / OSF)</button>
-    <div class="panel-content">
-        <div class="group-box">
-            <div class="row-flex">
-                <div><label>Despacho Nº</label><input type="text" id="desp_num" oninput="update()"></div>
-                <div><label>Desp. Fls.</label><input type="text" id="desp_fls" oninput="update()"></div>
-            </div>
-            <div><label>Despacho ID</label><input type="text" id="desp_id" oninput="update()"></div>
-            
-            <div class="row-flex" style="margin-top: 5px;">
-                <div><label>Mapa Fls.</label><input type="text" id="mapa_fls" oninput="update()"></div>
-                <div><label>Mapa ID</label><input type="text" id="mapa_id" oninput="update()"></div>
-            </div>
-            
-            <div class="row-flex" style="margin-top: 5px;">
-                <div><label>Nº OSF</label><input type="text" id="osf_num" oninput="update()"></div>
-                <div><label>OSF ID</label><input type="text" id="osf_id" oninput="update()"></div>
+        <!-- 2. LOCALIZAÇÃO -->
+        <div class="acc-card">
+            <button type="button" class="aba-retratil">
+                <span class="acc-title-wrap"><span class="acc-step-badge">2</span> Localização</span>
+                <span class="acc-chevron">▾</span>
+            </button>
+            <div class="conteudo-aba">
+                <label>Setor / Quadra / Lote</label>
+                <div class="row-flex">
+                    <input type="text" id="loc_setor" placeholder="Setor" oninput="update()">
+                    <input type="text" id="loc_quadra" placeholder="Quadra" oninput="update()">
+                    <input type="text" id="loc_lote" placeholder="Lote" oninput="update()" onkeyup="definirNomeArquivo()">
+                </div>
             </div>
         </div>
-    </div>
 
-    <button class="accordion">5. SITUAÇÃO PREDIAL E CONFRONTAÇÃO</button>
-    <div class="panel-content">
-        <div class="group-box">
-            <label>Situação Predial / Física do Lote</label>
-            <select id="sel_situacao" onchange="toggleCampoNumero(); update()">
-                <option value="vago">Lote vago (sem número predial)</option>
-                <option value="demolido_sem">Lote com edificação demolida (sem número predial)</option>
-                <option value="demolido_com">Lote com edificação demolida (com número predial)</option>
-                <option value="edificado_com">Lote edificado (com número predial)</option>
-                <option value="edificado_sem">Lote edificado (sem número predial)</option>
-            </select>
-
-            <div id="box_numero_predial" style="display: none;">
-                <label>Número Predial Constatado</label>
-                <input type="text" id="in_num_predial" placeholder="Ex: nº 2305" oninput="update()">
-            </div>
-
-            <label style="margin-top: 8px;">Confronte com o Mapa (Medidas e Forma)</label>
-            <select id="sel_confrontacao" onchange="toggleBoxAlteracao()">
-                <option value="igual">Igual ao mapa</option>
-                <option value="alteracao">Apresenta alteração (ex: subdivisão, divergência)</option>
-            </select>
-
-            <div id="box_alteracao" style="display: none; border-top: 1px dashed #dcdde1; padding-top: 8px; margin-top: 8px;">
-                <label style="color: var(--blue-semur);">Descrição da Alteração / Subdivisão:</label>
-                <textarea id="in_desc_alteracao" placeholder="Descreva o que foi constatado (ex: subdividido em dois lotes de 5m de frente...)" oninput="update()"></textarea>
+        <!-- 3. DOCUMENTAÇÃO (DESPACHO / MAPA / OSF) -->
+        <div class="acc-card">
+            <button type="button" class="aba-retratil">
+                <span class="acc-title-wrap"><span class="acc-step-badge">3</span> Documentação (Despacho / Mapa / OSF)</span>
+                <span class="acc-chevron">▾</span>
+            </button>
+            <div class="conteudo-aba">
+                <div class="row-flex">
+                    <div><label>Despacho Nº</label><input type="text" id="desp_num" placeholder="Nº" oninput="update()"></div>
+                    <div><label>Desp. Fls.</label><input type="text" id="desp_fls" placeholder="Fls." oninput="update()"></div>
+                </div>
+                <label>Despacho ID</label>
+                <input type="text" id="desp_id" placeholder="ID Despacho" oninput="update()">
+                
+                <div class="row-flex">
+                    <div><label>Mapa Fls.</label><input type="text" id="mapa_fls" placeholder="Fls." oninput="update()"></div>
+                    <div><label>Mapa ID</label><input type="text" id="mapa_id" placeholder="ID Mapa" oninput="update()"></div>
+                </div>
+                
+                <div class="row-flex">
+                    <div><label>Nº OSF</label><input type="text" id="osf_num" placeholder="Nº OSF" oninput="update()"></div>
+                    <div><label>OSF ID</label><input type="text" id="osf_id" placeholder="ID OSF" oninput="update()"></div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <button style="background:#27ae60; color:white; border:none; padding:15px; width:100%; border-radius:8px; cursor:pointer; font-weight:bold; margin-top: 15px;" onclick="prepararEImprimir()">🖨️ GERAR DOCUMENTO / PDF</button>
-</div>
+        <!-- 4. SITUAÇÃO PREDIAL, DIVISAS E CONFRONTAÇÃO -->
+        <div class="acc-card">
+            <button type="button" class="aba-retratil">
+                <span class="acc-title-wrap"><span class="acc-step-badge">4</span> Situação Predial, Divisas e Confrontação</span>
+                <span class="acc-chevron">▾</span>
+            </button>
+            <div class="conteudo-aba">
+                <label>Situação Predial / Física do Lote</label>
+                <select id="sel_situacao" onchange="toggleCampoNumero(); update()">
+                    <option value="vago">Lote vago (sem número predial)</option>
+                    <option value="demolido_sem">Lote com edificação demolida (sem número predial)</option>
+                    <option value="demolido_com">Lote com edificação demolida (com número predial)</option>
+                    <option value="edificado_com">Lote edificado (com número predial)</option>
+                    <option value="edificado_sem">Lote edificado (sem número predial)</option>
+                </select>
 
-<div class="preview-container">
-    <div class="document" id="doc_print">
-        <table class="header-table">
-            <tr>
-                <td style="width: 80px;"><img src="logo.jpg" class="logo-img"></td>
-                <td class="td-text">
-                    <h2>Estado de Rondônia</h2>
-                    <h2>Prefeitura Municipal de Ji-Paraná</h2>
-                    <h3>Secretaria Municipal de Regularização Fundiária e Habitação</h3>
-                </td>
-                <td style="width: 160px;" class="logo-right"><img src="logo2.png" class="logo-img-large"></td>
-            </tr>
-        </table>
-        
-        <div class="doc-title">TERMO DE VISTORIA CIRCUNSTANCIADO - TVC</div>
-        
-        <div class="doc-body">
-            <p class="no-indent"><strong>PROCESSO: <span id="out_proc"></span></strong></p>
-            <p class="no-indent"><strong>INTERESSADO (A): <span id="out_nome"></span></strong></p>
-            <p class="no-indent"><strong>ASSUNTO: <span id="out_assunto"></span></strong></p>
-            
-            <p class="loc-center">SETOR: <span id="out_setor"></span> – QUADRA: <span id="out_quadra"></span> – LOTE: <span id="out_lote"></span></p>
-            
-            <p id="out_texto_relatorio"></p>
-            
-            <p id="out_texto_constatacao"></p>
+                <div id="box_numero_predial" class="sub-card" style="display: none;">
+                    <span class="sub-card-title">Identificação Numérica</span>
+                    <label>Número Predial Constatado</label>
+                    <input type="text" id="in_num_predial" placeholder="Ex: nº 2305" oninput="update()">
+                </div>
 
-            <p>Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.</p>
-            <p>Sendo o que tinha a relatar, OSF encerrada.</p>
-            
-            <div id="out_data_footer" style="text-align: right; margin-top: 15px; font-weight: normal;"></div>
+                <hr class="divider-line">
+
+                <label>Divisas</label>
+                <select id="sel_divisas" onchange="toggleCamposDivisas()">
+                    <option value="SIM">Com divisas materializadas</option>
+                    <option value="NAO">Sem divisas materializadas</option>
+                </select>
+
+                <div id="div_opcoes_divisas" class="sub-card">
+                    <span class="sub-card-title">Quais divisas estão materializadas?</span>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item"><input type="checkbox" id="chk_divisa_todas" checked onchange="toggleTodasDivisas()"> <strong>Todas as divisas</strong></label>
+                        <label class="checkbox-item"><input type="checkbox" id="chk_divisa_frente" class="chk-divisa" checked onchange="updateDivisasIndividuais()"> Frente</label>
+                        <label class="checkbox-item"><input type="checkbox" id="chk_divisa_fundos" class="chk-divisa" checked onchange="updateDivisasIndividuais()"> Fundos</label>
+                        <label class="checkbox-item"><input type="checkbox" id="chk_divisa_direito" class="chk-divisa" checked onchange="updateDivisasIndividuais()"> Lado Direito</label>
+                        <label class="checkbox-item"><input type="checkbox" id="chk_divisa_esquerdo" class="chk-divisa" checked onchange="updateDivisasIndividuais()"> Lado Esquerdo</label>
+                    </div>
+                </div>
+
+                <hr class="divider-line">
+
+                <label>Confronte com o Mapa (Medidas)</label>
+                <select id="sel_confrontacao" onchange="toggleBoxAlteracao()">
+                    <option value="igual">Igual ao mapa</option>
+                    <option value="alteracao">Apresenta alteração (ex: subdivisão, divergência)</option>
+                </select>
+
+                <div id="box_alteracao" class="sub-card" style="display: none;">
+                    <span class="sub-card-title">Descrição da Alteração / Subdivisão</span>
+                    <textarea id="in_desc_alteracao" rows="3" placeholder="Descreva o que foi constatado (ex: subdividido em dois lotes de 5m de frente...)" oninput="update()"></textarea>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA DE PRÉ-VISUALIZAÇÃO DO DOCUMENTO A4 -->
+    <main class="preview-container">
+        <div class="preview-toolbar">
+            <div><span class="status-dot"></span>Pré-visualização em tempo real • Documento oficial formatado</div>
+            <div>Papel A4 (210 × 297 mm)</div>
         </div>
 
-        <div class="signature">
-            <p>Assinado Eletronicamente</p>
-            <p id="out_nome_fiscal" style="margin-top: 5px;"></p>
-            <p id="out_funcao_fiscal"></p>
-            <p id="out_cad_fiscal"></p>
-        </div>
+        <div class="document" id="doc_print">
+            <table class="header-table">
+                <tr>
+                    <td style="width: 75px;"><img src="logo.jpg" class="logo-img"></td>
+                    <td class="td-text">
+                        <h2>Estado de Rondônia</h2>
+                        <h2>Prefeitura Municipal de Ji-Paraná</h2>
+                        <h3>Secretaria Municipal de Regularização Fundiária e Habitação</h3>
+                    </td>
+                    <td style="width: 150px;" class="logo-right"><img src="logo2.png" class="logo-img-large"></td>
+                </tr>
+            </table>
+            
+            <div class="doc-title">TERMO DE VISTORIA CIRCUNSTANCIADO - TVC</div>
+            
+            <div class="doc-body">
+                <p class="no-indent"><strong>PROCESSO: <span id="out_proc"></span></strong></p>
+                <p class="no-indent"><strong>INTERESSADO (A): <span id="out_nome"></span></strong></p>
+                <p class="no-indent"><strong>ASSUNTO: <span id="out_assunto"></span></strong></p>
+                
+                <p class="loc-center">SETOR: <span id="out_setor"></span> – QUADRA: <span id="out_quadra"></span> – LOTE: <span id="out_lote"></span></p>
+                
+                <p id="out_texto_relatorio"></p>
+                
+                <p id="out_texto_constatacao"></p>
 
-        <div class="footer-note">Av. Transcontinental esquina com Av. Menezes Filho, 2305 – Ji-Paraná – RO.</div>
-    </div>
+                <p>Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.</p>
+                <p>Sendo o que tinha a relatar, OSF encerrada.</p>
+                
+                <div id="out_data_footer"></div>
+            </div>
+
+            <div class="signature">
+                <p>Assinado Eletronicamente</p>
+                <p id="out_nome_fiscal" style="margin-top: 5px;"></p>
+                <p id="out_funcao_fiscal"></p>
+                <p id="out_cad_fiscal" style="font-size: 11px;"></p>
+            </div>
+
+            <div class="footer-note">Av. Transcontinental esquina com Av. Menezes Filho, 2305 – Ji-Paraná – RO.</div>
+        </div>
+    </main>
 </div>
 
 <script>
-    const acc = document.getElementsByClassName("accordion");
-    for (let i = 0; i < acc.length; i++) {
-        acc[i].addEventListener("click", function() {
-            this.classList.toggle("active");
-            const panel = this.nextElementSibling;
-            panel.style.maxHeight = panel.style.maxHeight ? null : panel.scrollHeight + "px";
-        });
-    }
+    const camposFormulario = [
+        'sel_fiscal', 'in_data_doc', 'rel_data', 'rel_hora',
+        'in_proc', 'in_nome', 'in_assunto',
+        'loc_setor', 'loc_quadra', 'loc_lote',
+        'desp_num', 'desp_fls', 'desp_id',
+        'mapa_fls', 'mapa_id', 'osf_num', 'osf_id',
+        'sel_situacao', 'in_num_predial',
+        'sel_divisas', 'sel_confrontacao', 'in_desc_alteracao'
+    ];
+
+    const checkboxesDivisas = [
+        'chk_divisa_todas', 'chk_divisa_frente', 'chk_divisa_fundos', 'chk_divisa_direito', 'chk_divisa_esquerdo'
+    ];
 
     const listaFiscais = [
         { id: 1, nome: "Edinei Vicente de Carvalho Sousa", funcao: "Fiscal de Obras e Serviços Públicos", cad: "nº 8.273" },
@@ -267,15 +729,49 @@
         const hoje = new Date().toISOString().split('T')[0];
         document.getElementById('rel_data').value = hoje;
         document.getElementById('in_data_doc').value = hoje;
+
         const select = document.getElementById('sel_fiscal');
         listaFiscais.forEach(f => {
-            let opt = document.createElement('option'); opt.value = f.id; opt.text = f.nome; select.add(opt);
+            let opt = document.createElement('option'); 
+            opt.value = f.id; 
+            opt.text = f.nome; 
+            select.add(opt);
         });
-        acc[0].click(); 
+
+        document.querySelectorAll('.aba-retratil').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle("active");
+                const panel = this.nextElementSibling;
+                panel.style.display = (panel.style.display === "block") ? "none" : "block";
+            });
+        });
+
+        // Abre a primeira seção por padrão
+        document.querySelector('.aba-retratil').click();
+
         toggleCampoNumero();
+        toggleCamposDivisas();
         toggleBoxAlteracao();
         update();
     };
+
+    function exibirMensagem(texto, cor = "#10b981") {
+        const toast = document.getElementById('toast_msg');
+        toast.style.backgroundColor = cor;
+        toast.innerText = texto;
+        toast.style.display = "block";
+        setTimeout(() => { toast.style.display = "none"; }, 3000);
+    }
+
+    function atualizarDestaqueCampos() {
+        document.querySelectorAll('.panel input[type="text"], .panel textarea').forEach(el => {
+            if (el.value.trim() !== "") {
+                el.classList.add('has-value');
+            } else {
+                el.classList.remove('has-value');
+            }
+        });
+    }
 
     function toggleCampoNumero() {
         const situacao = document.getElementById('sel_situacao').value;
@@ -285,35 +781,62 @@
         } else {
             boxNumero.style.display = "none";
         }
-        recalcularAltura(boxNumero);
+    }
+
+    function toggleCamposDivisas() {
+        const comDivisas = document.getElementById('sel_divisas').value === 'SIM';
+        const boxDivisas = document.getElementById('div_opcoes_divisas');
+        boxDivisas.style.display = comDivisas ? 'block' : 'none';
+        if (comDivisas) {
+            const individuais = document.querySelectorAll('.chk-divisa');
+            const algumMarcado = Array.from(individuais).some(c => c.checked);
+            if (!algumMarcado) {
+                document.getElementById('chk_divisa_todas').checked = true;
+                toggleTodasDivisas();
+                return;
+            }
+        }
+        update();
+    }
+
+    function toggleTodasDivisas() {
+        const chkTodas = document.getElementById('chk_divisa_todas');
+        const individuais = document.querySelectorAll('.chk-divisa');
+        individuais.forEach(chk => {
+            chk.checked = chkTodas.checked;
+        });
+        update();
+    }
+
+    function updateDivisasIndividuais() {
+        const individuais = document.querySelectorAll('.chk-divisa');
+        const todosMarcados = Array.from(individuais).every(c => c.checked);
+        document.getElementById('chk_divisa_todas').checked = todosMarcados;
+        update();
     }
 
     function toggleBoxAlteracao() {
         const conf = document.getElementById('sel_confrontacao').value;
         const box = document.getElementById('box_alteracao');
         box.style.display = (conf === "alteracao") ? "block" : "none";
-        recalcularAltura(box);
         update();
     }
 
-    function recalcularAltura(elementoFilho) {
-        const accordionContent = elementoFilho.closest('.panel-content');
-        if (accordionContent && accordionContent.style.maxHeight) {
-            accordionContent.style.maxHeight = accordionContent.scrollHeight + "px";
-        }
+    function obterNomeBaseArquivo() {
+        const numeroLote = document.getElementById('loc_lote').value.trim();
+        return numeroLote !== "" ? `LOTE ${numeroLote}` : "Vistoria de Subdivisão e Numeração - SEMURFH";
     }
 
     function definirNomeArquivo() {
-        const numeroLote = document.getElementById('loc_lote').value.trim();
         const tituloTag = document.querySelector('title');
-        const nomeFinal = numeroLote !== "" ? `LOTE ${numeroLote}` : "Vistoria de Subdivisão e Numeração - SEMURFH";
+        const nomeFinal = obterNomeBaseArquivo();
         
         document.title = nomeFinal;
         if (tituloTag) tituloTag.textContent = nomeFinal;
 
-        // Truque específico para forçar o Microsoft Edge a atualizar o cache do título da aba
         try {
             const urlAtual = new URL(window.location.href);
+            const numeroLote = document.getElementById('loc_lote').value.trim();
             if (numeroLote !== "") {
                 urlAtual.hash = encodeURIComponent(nomeFinal);
             } else {
@@ -327,7 +850,6 @@
 
     function prepararEImprimir() {
         definirNomeArquivo();
-        // O Edge precisa de ~250ms após o replaceState para reconhecer o novo título na janela de impressão
         setTimeout(() => {
             window.print();
         }, 250);
@@ -336,7 +858,122 @@
     window.addEventListener('beforeprint', definirNomeArquivo);
     window.addEventListener('afterprint', definirNomeArquivo);
 
+    // --- SALVAR, ABRIR RASCUNHO (.JSON) E LIMPAR ---
+    async function salvarRascunhoArquivo() {
+        const estadoAtual = {};
+        camposFormulario.forEach(id => {
+            estadoAtual[id] = document.getElementById(id).value;
+        });
+        checkboxesDivisas.forEach(id => {
+            estadoAtual[id] = document.getElementById(id).checked;
+        });
+
+        const conteudoJson = JSON.stringify(estadoAtual, null, 2);
+        const nomeArquivo = `${obterNomeBaseArquivo()}.json`;
+
+        if (window.showSaveFilePicker) {
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: nomeArquivo,
+                    types: [{
+                        description: 'Arquivo de Rascunho JSON',
+                        accept: { 'application/json': ['.json'] }
+                    }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(conteudoJson);
+                await writable.close();
+                exibirMensagem("✔ Rascunho salvo com sucesso!");
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const blob = new Blob([conteudoJson], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nomeArquivo;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        exibirMensagem("✔ Rascunho salvo!");
+    }
+
+    function abrirRascunhoArquivo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const dados = JSON.parse(e.target.result);
+
+                camposFormulario.forEach(id => {
+                    if (dados[id] !== undefined) {
+                        document.getElementById(id).value = dados[id];
+                    }
+                });
+
+                checkboxesDivisas.forEach(id => {
+                    if (dados[id] !== undefined) {
+                        document.getElementById(id).checked = dados[id];
+                    }
+                });
+
+                toggleCampoNumero();
+                toggleCamposDivisas();
+                toggleBoxAlteracao();
+                update();
+                exibirMensagem("📂 Rascunho carregado com sucesso!", "#7c3aed");
+            } catch (err) {
+                alert("Erro ao ler o arquivo de rascunho. Verifique se é um arquivo .json válido.");
+            }
+            event.target.value = "";
+        };
+        reader.readAsText(file);
+    }
+
+    function limparFormulario(confirmar = true) {
+        if (confirmar && !confirm("Deseja limpar todos os campos preenchidos para iniciar um novo documento?")) {
+            return;
+        }
+
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('rel_data').value = hoje;
+        document.getElementById('in_data_doc').value = hoje;
+        document.getElementById('rel_hora').value = "";
+
+        const camposTexto = [
+            'in_proc', 'in_nome', 'loc_setor', 'loc_quadra', 'loc_lote',
+            'desp_num', 'desp_fls', 'desp_id', 'mapa_fls', 'mapa_id',
+            'osf_num', 'osf_id', 'in_num_predial', 'in_desc_alteracao'
+        ];
+        camposTexto.forEach(id => document.getElementById(id).value = "");
+
+        document.getElementById('in_assunto').value = "VERIFICAÇÃO DE SUBDIVISÃO E NUMERAÇÃO PREDIAL";
+        document.getElementById('sel_situacao').value = "vago";
+        document.getElementById('sel_divisas').value = "SIM";
+        document.getElementById('sel_confrontacao').value = "igual";
+
+        document.getElementById('chk_divisa_todas').checked = true;
+        document.querySelectorAll('.chk-divisa').forEach(chk => chk.checked = true);
+
+        toggleCampoNumero();
+        toggleCamposDivisas();
+        toggleBoxAlteracao();
+        update();
+
+        if (confirmar) {
+            exibirMensagem("🧹 Campos limpos!", "#d97706");
+        }
+    }
+
     function update() {
+        atualizarDestaqueCampos();
+
         const fiscal = listaFiscais.find(f => f.id == document.getElementById('sel_fiscal').value);
         if (fiscal) {
             document.getElementById('out_nome_fiscal').innerText = fiscal.nome;
@@ -397,14 +1034,42 @@
                 break;
         }
 
+        // Texto das Divisas Materializadas
+        const divVal = document.getElementById('sel_divisas').value;
+        let textoDivisasFinal = "";
+        if (divVal === 'NAO') {
+            textoDivisasFinal = " O lote não possui divisas materializadas.";
+        } else {
+            let selecionadas = [];
+            if (document.getElementById('chk_divisa_frente').checked) selecionadas.push("frente");
+            if (document.getElementById('chk_divisa_fundos').checked) selecionadas.push("fundos");
+            if (document.getElementById('chk_divisa_direito').checked) selecionadas.push("lado direito");
+            if (document.getElementById('chk_divisa_esquerdo').checked) selecionadas.push("lado esquerdo");
+
+            if (selecionadas.length === 0) {
+                textoDivisasFinal = " O lote não possui divisas materializadas.";
+            } else if (selecionadas.length === 4) {
+                textoDivisasFinal = " O lote possui todas as divisas materializadas.";
+            } else {
+                let listaDivisas = "";
+                if (selecionadas.length === 1) {
+                    listaDivisas = selecionadas[0];
+                } else {
+                    const ult = selecionadas.pop();
+                    listaDivisas = selecionadas.join(", ") + " e " + ult;
+                }
+                textoDivisasFinal = ` O lote possui divisas materializadas em: ${listaDivisas}.`;
+            }
+        }
+
         let textoConf = "";
         if (confrontacao === "igual") {
-            textoConf = " Verificou-se também que as medidas e a forma do lote conferem exatamente com o memorial descritivo e o mapa oficial.";
+            textoConf = " Verificou-se também que as medidas do lote conferem com o mapa oficial.";
         } else {
             textoConf = ` Verificou-se divergência em relação ao mapa oficial: ${descAlteracao}.`;
         }
 
-        document.getElementById('out_texto_constatacao').innerText = textoSit + textoConf;
+        document.getElementById('out_texto_constatacao').innerText = textoSit + textoDivisasFinal + textoConf;
     }
 </script>
 
