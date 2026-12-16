@@ -316,6 +316,24 @@
             display: block;
         }
 
+        .btn-reset-texto { 
+            background: #f1f5f9; 
+            color: #475569; 
+            border: 1px solid #cbd5e1; 
+            padding: 5px 10px; 
+            border-radius: var(--radius-sm); 
+            font-size: 11px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            margin-top: -4px;
+            margin-bottom: 10px;
+            transition: all 0.15s;
+        }
+        .btn-reset-texto:hover { 
+            background: #e2e8f0; 
+            color: #0f172a; 
+        }
+
         .divider-line {
             border: 0;
             border-top: 1px dashed #cbd5e1;
@@ -434,8 +452,62 @@
             text-indent: 1.25cm; 
         }
 
+        /* Estilo visual para todos os elementos editáveis diretamente na folha */
+        .editable-doc-p {
+            border-radius: 4px;
+            transition: background-color 0.2s, outline 0.2s;
+            cursor: text;
+            padding: 2px 4px;
+        }
+        .editable-doc-p:hover {
+            background-color: #f8fbff;
+            outline: 1px dashed #0284c7;
+        }
+        .editable-doc-p:focus {
+            background-color: #fffde7;
+            outline: 1.5px solid #0284c7;
+        }
+
+        .editable-inline {
+            display: inline-block;
+            min-width: 24px;
+            padding: 0 4px;
+            border-radius: 3px;
+            cursor: text;
+            outline: none;
+            transition: background-color 0.15s, box-shadow 0.15s;
+        }
+        .editable-inline:hover {
+            background-color: #f0f9ff;
+            box-shadow: 0 0 0 1px #0284c7;
+        }
+        .editable-inline:focus {
+            background-color: #fffde7;
+            box-shadow: 0 0 0 1.5px #0284c7;
+        }
+
         .no-indent { text-indent: 0 !important; }
-        .loc-center { text-align: center !important; font-weight: bold; margin: 12px 0 !important; font-size: 15px; border: 1px solid #000; background: #f2f2f2; padding: 5px; text-indent: 0 !important; }
+        .loc-center { 
+            text-align: center !important; 
+            font-weight: bold; 
+            margin: 12px 0 !important; 
+            font-size: 15px; 
+            border: 1px solid #000; 
+            background: #f2f2f2; 
+            padding: 5px; 
+            text-indent: 0 !important; 
+            cursor: text;
+            outline: none;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+        .loc-center:hover {
+            background: #e8f4fd;
+            box-shadow: 0 0 0 1px #0284c7;
+        }
+        .loc-center:focus {
+            background: #fffde7;
+            box-shadow: 0 0 0 1.5px #0284c7;
+        }
 
         #out_data_footer { text-align: right; margin-top: 15px; margin-bottom: 5px; font-size: 14.5px; display: block; width: 100%; font-weight: normal; }
         .signature { margin-top: 30px; text-align: center; font-size: 13.5px; color: black; page-break-inside: avoid; }
@@ -457,6 +529,14 @@
             .app-topbar, .panel, .preview-toolbar, .toast-msg { display: none !important; }
             .workspace { display: block; height: auto; overflow: visible; }
             .preview-container { padding: 0; margin: 0; background: none !important; display: block; overflow: visible; }
+            .editable-doc-p, .editable-inline { 
+                background: none !important; 
+                outline: none !important; 
+                box-shadow: none !important; 
+                padding: 0 !important; 
+                min-width: auto !important; 
+            }
+            .loc-center { background: #f2f2f2 !important; box-shadow: none !important; }
             .document { 
                 box-shadow: none; 
                 margin: 0; 
@@ -505,7 +585,7 @@
     <aside class="panel" id="main_panel">
         <div class="panel-intro">
             <span>Identificação e Etapas</span>
-            <span>4 Seções</span>
+            <span>5 Seções</span>
         </div>
 
         <!-- Card Fixo: Fiscal e Datas -->
@@ -546,11 +626,14 @@
                 <span class="acc-chevron">▾</span>
             </button>
             <div class="conteudo-aba">
-                <label>Setor / Quadra / Lote</label>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <label style="margin-bottom: 0;">Setor / Quadra / Lote</label>
+                    <button type="button" class="btn-reset-texto" style="margin: 0; padding: 3px 8px;" onclick="restaurarLinhaLocalizacaoPadrao()">🔄 Restaurar Padrão</button>
+                </div>
                 <div class="row-flex">
-                    <input type="text" id="loc_setor" placeholder="Setor" oninput="update()">
-                    <input type="text" id="loc_quadra" placeholder="Quadra" oninput="update()">
-                    <input type="text" id="loc_lote" placeholder="Lote" oninput="update()" onkeyup="definirNomeArquivo()">
+                    <input type="text" id="loc_setor" placeholder="Setor" oninput="aoDigitarInputLocalizacao('setor')">
+                    <input type="text" id="loc_quadra" placeholder="Quadra" oninput="aoDigitarInputLocalizacao('quadra')">
+                    <input type="text" id="loc_lote" placeholder="Lote" oninput="aoDigitarInputLocalizacao('lote')" onkeyup="definirNomeArquivo()">
                 </div>
             </div>
         </div>
@@ -636,12 +719,37 @@
                 </div>
             </div>
         </div>
+
+        <!-- 5. TEXTOS DO DOCUMENTO (EDITÁVEIS DIRETAMENTE) -->
+        <div class="acc-card">
+            <button type="button" class="aba-retratil">
+                <span class="acc-title-wrap"><span class="acc-step-badge">5</span> Textos do Documento (Editáveis)</span>
+                <span class="acc-chevron">▾</span>
+            </button>
+            <div class="conteudo-aba">
+                <label style="color: #b45309;">1º Parágrafo — Relato da Vistoria:</label>
+                <textarea id="in_texto_relatorio" rows="4" oninput="onTextoRelatorioManualInput()"></textarea>
+                <button type="button" class="btn-reset-texto" onclick="restaurarTextoRelatorioPadrao()">🔄 Restaurar 1º Parágrafo Padrão</button>
+
+                <hr class="divider-line">
+
+                <label style="color: #b45309;">2º Parágrafo — Constatação em Campo:</label>
+                <textarea id="in_texto_constatacao" rows="5" oninput="onTextoConstatacaoManualInput()"></textarea>
+                <button type="button" class="btn-reset-texto" onclick="restaurarTextoConstatacaoPadrao()">🔄 Restaurar 2º Parágrafo Padrão</button>
+
+                <hr class="divider-line">
+
+                <label style="color: #b45309;">3º Parágrafo — Encaminhamento Final:</label>
+                <textarea id="in_texto_encaminhamento" rows="3" oninput="onTextoEncaminhamentoManualInput()">Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.</textarea>
+                <button type="button" class="btn-reset-texto" onclick="restaurarTextoEncaminhamentoPadrao()">🔄 Restaurar Encaminhamento Padrão</button>
+            </div>
+        </div>
     </aside>
 
     <!-- ÁREA DE PRÉ-VISUALIZAÇÃO DO DOCUMENTO A4 -->
     <main class="preview-container">
         <div class="preview-toolbar">
-            <div><span class="status-dot"></span>Pré-visualização em tempo real • Documento oficial formatado</div>
+            <div><span class="status-dot"></span>Pré-visualização em tempo real • Clique em qualquer texto da folha para editar diretamente</div>
             <div>Papel A4 (210 × 297 mm)</div>
         </div>
 
@@ -658,23 +766,23 @@
                 </tr>
             </table>
             
-            <div class="doc-title">TERMO DE VISTORIA CIRCUNSTANCIADO - TVC</div>
+            <div class="doc-title editable-doc-p" id="out_titulo_doc" contenteditable="true" title="Clique para editar o título">TERMO DE VISTORIA CIRCUNSTANCIADO - TVC</div>
             
             <div class="doc-body">
-                <p class="no-indent"><strong>PROCESSO: <span id="out_proc"></span></strong></p>
-                <p class="no-indent"><strong>INTERESSADO (A): <span id="out_nome"></span></strong></p>
-                <p class="no-indent"><strong>ASSUNTO: <span id="out_assunto"></span></strong></p>
+                <p class="no-indent"><strong>PROCESSO: <span id="out_proc" class="editable-inline" contenteditable="true" oninput="sincronizarCabecalhoDaFolha('proc')" title="Clique para editar"></span></strong></p>
+                <p class="no-indent"><strong>INTERESSADO (A): <span id="out_nome" class="editable-inline" contenteditable="true" oninput="sincronizarCabecalhoDaFolha('nome')" title="Clique para editar"></span></strong></p>
+                <p class="no-indent"><strong>ASSUNTO: <span id="out_assunto" class="editable-inline" contenteditable="true" oninput="sincronizarCabecalhoDaFolha('assunto')" title="Clique para editar"></span></strong></p>
                 
-                <p class="loc-center">SETOR: <span id="out_setor"></span> – QUADRA: <span id="out_quadra"></span> – LOTE: <span id="out_lote"></span></p>
+                <p id="out_loc_linha" class="loc-center" contenteditable="true" oninput="aoEditarLinhaLocalizacaoNaFolha()" title="Clique para editar livremente ou preencha na Seção 2">SETOR: __ – QUADRA: __ – LOTE: __</p>
                 
-                <p id="out_texto_relatorio"></p>
+                <p id="out_texto_relatorio" class="editable-doc-p" contenteditable="true" oninput="onDocumentoRelatorioInput()" title="Clique para editar este parágrafo diretamente na folha"></p>
                 
-                <p id="out_texto_constatacao"></p>
+                <p id="out_texto_constatacao" class="editable-doc-p" contenteditable="true" oninput="onDocumentoConstatacaoInput()" title="Clique para editar este parágrafo diretamente na folha"></p>
 
-                <p>Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.</p>
-                <p>Sendo o que tinha a relatar, OSF encerrada.</p>
+                <p id="out_texto_encaminhamento" class="editable-doc-p" contenteditable="true" oninput="onDocumentoEncaminhamentoInput()" title="Clique para editar este parágrafo diretamente na folha">Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.</p>
+                <p id="out_texto_encerramento" class="editable-doc-p" contenteditable="true" title="Clique para editar">Sendo o que tinha a relatar, OSF encerrada.</p>
                 
-                <div id="out_data_footer"></div>
+                <div id="out_data_footer" class="editable-doc-p" contenteditable="true" title="Clique para editar a data"></div>
             </div>
 
             <div class="signature">
@@ -690,6 +798,12 @@
 </div>
 
 <script>
+    let textoRelatorioEditadoManualmente = false;
+    let textoConstatacaoEditadoManualmente = false;
+    let locLinhaEditadaManualmente = false;
+
+    const TEXTO_ENCAMINHAMENTO_PADRAO = "Diante do exposto, encaminha-se ao setor competente para o prosseguimento que o caso requer.";
+
     const camposFormulario = [
         'sel_fiscal', 'in_data_doc', 'rel_data', 'rel_hora',
         'in_proc', 'in_nome', 'in_assunto',
@@ -697,7 +811,8 @@
         'desp_num', 'desp_fls', 'desp_id',
         'mapa_fls', 'mapa_id', 'osf_num', 'osf_id',
         'sel_situacao', 'in_num_predial',
-        'sel_divisas', 'sel_confrontacao', 'in_desc_alteracao'
+        'sel_divisas', 'sel_confrontacao', 'in_desc_alteracao',
+        'in_texto_relatorio', 'in_texto_constatacao', 'in_texto_encaminhamento'
     ];
 
     const checkboxesDivisas = [
@@ -708,16 +823,16 @@
         { id: 1, nome: "Edinei Vicente de Carvalho Sousa", funcao: "Fiscal de Obras e Serviços Públicos", cad: "nº 8.273" },
         { id: 2, nome: "Emanoel Miranda Cavalcante", funcao: "Fiscal de Obras e Serviços Públicos", cad: "nº 12.194" },
         { id: 3, nome: "Antônio Alves da Rocha Filho", funcao: "Fiscal Obras e Posturas", cad: "nº 94.946" },
-        { id: 4, nome: "Jose´Flavio Rabelo", funcao: "Fiscal de Obras e Serviços Públicos", cad: "nº 10.153" },
+        { id: 4, nome: "Jose Flavio Rabelo", funcao: "Fiscal de Obras e Serviços Públicos", cad: "nº 10.153" },
         { id: 5, nome: "Vanessa Ferreira de Oliveira", funcao: "Fiscal Fundiário", cad: "nº 14.193" },
         { id: 6, nome: "Venancio Ferreira de Oliveira", funcao: "Fiscal Fundiário", cad: "nº 14.192" },
         { id: 7, nome: "Fabiani Santiago Menezes", funcao: "Fiscal Sanitário", cad: "nº 11.343" },
-        { id: 8, nome: "Eliane Miranda Cavalcante Oliveira", funcao: "Fiscal Sanitário ", cad: "nº 10.977" },
-        { id: 9, nome: "Dheime Sandra de Matos", funcao: "Fiscal Sanitário ", cad: "nº 12.388" },
-        { id: 10, nome: "Gilza Mara de Andrade Alves", funcao: "Fiscal Sanitário ", cad: "nº 12.393" },
+        { id: 8, nome: "Eliane Miranda Cavalcante Oliveira", funcao: "Fiscal Sanitário", cad: "nº 10.977" },
+        { id: 9, nome: "Dheime Sandra de Matos", funcao: "Fiscal Sanitário", cad: "nº 12.388" },
+        { id: 10, nome: "Gilza Mara de Andrade Alves", funcao: "Fiscal Sanitário", cad: "nº 12.393" },
         { id: 11, nome: "Carlos Ferreira da Silva", funcao: "Fiscal Sanitário", cad: "nº 12.009" },
-        { id: 12, nome: "Jose Renato Maynardes ", funcao: "Fiscal Sanitário ", cad: "nº 92.049" },
-        { id: 13, nome: "Edeilton Henrique Maciel ", funcao: "Fiscal Sanitário ", cad: "nº 13.572" },
+        { id: 12, nome: "Jose Renato Maynardes", funcao: "Fiscal Sanitário", cad: "nº 92.049" },
+        { id: 13, nome: "Edeilton Henrique Maciel", funcao: "Fiscal Sanitário", cad: "nº 13.572" },
         { id: 14, nome: "Rosilda Valério da Silva Souza", funcao: "Agente de Vigilância sanitária", cad: "nº 96.647" },
         { id: 15, nome: "Vera Lucia Lucena Ribeiro", funcao: "Fiscal Fazendario", cad: "nº 2.002" },
         { id: 16, nome: "Adivaldo Souza Lima", funcao: "Fiscal Fazendario", cad: "nº 10.346" },
@@ -746,7 +861,15 @@
             });
         });
 
-        // Abre a primeira seção por padrão
+        document.querySelectorAll('.editable-inline, #out_loc_linha').forEach(el => {
+            el.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+        });
+
         document.querySelector('.aba-retratil').click();
 
         toggleCampoNumero();
@@ -771,6 +894,222 @@
                 el.classList.remove('has-value');
             }
         });
+    }
+
+    // --- SINCRONIZAÇÃO DE CABEÇALHO E LOCALIZAÇÃO NA FOLHA ---
+    function sincronizarCabecalhoDaFolha(campo) {
+        const map = {
+            proc: { out: 'out_proc', input: 'in_proc' },
+            nome: { out: 'out_nome', input: 'in_nome' },
+            assunto: { out: 'out_assunto', input: 'in_assunto' }
+        };
+        const item = map[campo];
+        if (!item) return;
+
+        document.getElementById(item.input).value = document.getElementById(item.out).innerText.replace(/\n/g, '').trim();
+        atualizarDestaqueCampos();
+    }
+
+    function gerarTextoLocalizacaoPadrao() {
+        const s = document.getElementById('loc_setor').value.trim() || "__";
+        const q = document.getElementById('loc_quadra').value.trim() || "__";
+        const l = document.getElementById('loc_lote').value.trim() || "__";
+        return `SETOR: ${s} – QUADRA: ${q} – LOTE: ${l}`;
+    }
+
+    function aoEditarLinhaLocalizacaoNaFolha() {
+        locLinhaEditadaManualmente = true;
+        const texto = document.getElementById('out_loc_linha').innerText;
+
+        const matchSetor = texto.match(/SETOR:\s*([^–\-\n]*)/i);
+        const matchQuadra = texto.match(/QUADRA:\s*([^–\-\n]*)/i);
+        const matchLote = texto.match(/LOTE:\s*([^\n]*)/i);
+
+        if (matchSetor) {
+            const val = matchSetor[1].trim();
+            document.getElementById('loc_setor').value = (val === '__') ? '' : val;
+        }
+        if (matchQuadra) {
+            const val = matchQuadra[1].trim();
+            document.getElementById('loc_quadra').value = (val === '__') ? '' : val;
+        }
+        if (matchLote) {
+            const val = matchLote[1].trim();
+            document.getElementById('loc_lote').value = (val === '__') ? '' : val;
+        }
+
+        definirNomeArquivo();
+        atualizarDestaqueCampos();
+    }
+
+    function aoDigitarInputLocalizacao(campoAlterado) {
+        const outEl = document.getElementById('out_loc_linha');
+        const textoAtual = outEl.innerText;
+        const temEstrutura = /SETOR:/i.test(textoAtual) && /QUADRA:/i.test(textoAtual) && /LOTE:/i.test(textoAtual);
+
+        if (locLinhaEditadaManualmente && temEstrutura) {
+            const s = document.getElementById('loc_setor').value.trim() || "__";
+            const q = document.getElementById('loc_quadra').value.trim() || "__";
+            const l = document.getElementById('loc_lote').value.trim() || "__";
+
+            let novoTexto = textoAtual;
+            if (campoAlterado === 'setor') {
+                novoTexto = novoTexto.replace(/(SETOR:\s*)([^–\-\n]*)/i, `$1${s} `);
+            } else if (campoAlterado === 'quadra') {
+                novoTexto = novoTexto.replace(/(QUADRA:\s*)([^–\-\n]*)/i, `$1${q} `);
+            } else if (campoAlterado === 'lote') {
+                novoTexto = novoTexto.replace(/(LOTE:\s*)([^\n]*)/i, `$1${l}`);
+            }
+            outEl.innerText = novoTexto;
+        } else {
+            locLinhaEditadaManualmente = false;
+            outEl.innerText = gerarTextoLocalizacaoPadrao();
+        }
+
+        definirNomeArquivo();
+        atualizarDestaqueCampos();
+    }
+
+    function restaurarLinhaLocalizacaoPadrao() {
+        locLinhaEditadaManualmente = false;
+        document.getElementById('out_loc_linha').innerText = gerarTextoLocalizacaoPadrao();
+        exibirMensagem("🔄 Linha de localização restaurada!", "#0284c7");
+    }
+
+    // --- GERADORES DE TEXTO PADRÃO E EDIÇÃO MANUAL ---
+    function gerarTextoRelatorioPadrao() {
+        const dtV = document.getElementById('rel_data').value ? new Date(document.getElementById('rel_data').value + 'T12:00:00').toLocaleDateString('pt-BR') : "___";
+        const hrV = document.getElementById('rel_hora').value ? document.getElementById('rel_hora').value.replace(':', 'h') : "___";
+        
+        const despNum = document.getElementById('desp_num').value || "___";
+        const despFls = document.getElementById('desp_fls').value || "___";
+        const despId = document.getElementById('desp_id').value || "___";
+        
+        const mapaFls = document.getElementById('mapa_fls').value || "___";
+        const mapaId = document.getElementById('mapa_id').value || "___";
+        
+        const osfNum = document.getElementById('osf_num').value || "___";
+        const osfId = document.getElementById('osf_id').value || "___";
+
+        return `Vistoria in loco realizada em ${dtV}, às ${hrV}, conforme informações do despacho Nº ${despNum} (fls. ${despFls}, ID: ${despId}) e mapa (fls. ${mapaFls}, ID: ${mapaId}), em atendimento à Ordem de Serviço Fiscal Nº ${osfNum} (ID: ${osfId}).`;
+    }
+
+    function gerarTextoConstatacaoPadrao() {
+        const situacao = document.getElementById('sel_situacao').value;
+        const numPredial = document.getElementById('in_num_predial').value || "___";
+        const confrontacao = document.getElementById('sel_confrontacao').value;
+        const descAlteracao = document.getElementById('in_desc_alteracao').value || "apresenta divergência em relação ao mapa oficial";
+
+        let textoSit = "";
+        switch(situacao) {
+            case "vago":
+                textoSit = "Constatou-se em campo que o lote encontra-se vago, não possuindo número predial.";
+                break;
+            case "demolido_sem":
+                textoSit = "Constatou-se em campo que o lote possui edificação demolida, não possuindo número predial.";
+                break;
+            case "demolido_com":
+                textoSit = `Constatou-se em campo que o lote possui edificação demolida, mantendo o número predial ${numPredial}.`;
+                break;
+            case "edificado_com":
+                textoSit = `Constatou-se em campo que o lote encontra-se edificado e possui o número predial ${numPredial}.`;
+                break;
+            case "edificado_sem":
+                textoSit = "Constatou-se em campo que o lote encontra-se edificado, porém sem número predial.";
+                break;
+        }
+
+        const divVal = document.getElementById('sel_divisas').value;
+        let textoDivisasFinal = "";
+        if (divVal === 'NAO') {
+            textoDivisasFinal = " O lote não possui divisas materializadas.";
+        } else {
+            let selecionadas = [];
+            if (document.getElementById('chk_divisa_frente').checked) selecionadas.push("frente");
+            if (document.getElementById('chk_divisa_fundos').checked) selecionadas.push("fundos");
+            if (document.getElementById('chk_divisa_direito').checked) selecionadas.push("lado direito");
+            if (document.getElementById('chk_divisa_esquerdo').checked) selecionadas.push("lado esquerdo");
+
+            if (selecionadas.length === 0) {
+                textoDivisasFinal = " O lote não possui divisas materializadas.";
+            } else if (selecionadas.length === 4) {
+                textoDivisasFinal = " O lote possui todas as divisas materializadas.";
+            } else {
+                let listaDivisas = "";
+                if (selecionadas.length === 1) {
+                    listaDivisas = selecionadas[0];
+                } else {
+                    const ult = selecionadas.pop();
+                    listaDivisas = selecionadas.join(", ") + " e " + ult;
+                }
+                textoDivisasFinal = ` O lote possui divisas materializadas em: ${listaDivisas}.`;
+            }
+        }
+
+        let textoConf = "";
+        if (confrontacao === "igual") {
+            textoConf = " Verificou-se também que as medidas do lote conferem com o mapa oficial.";
+        } else {
+            textoConf = ` Verificou-se divergência em relação ao mapa oficial: ${descAlteracao}.`;
+        }
+
+        return textoSit + textoDivisasFinal + textoConf;
+    }
+
+    // Sincronizações do 1º Parágrafo
+    function onTextoRelatorioManualInput() {
+        textoRelatorioEditadoManualmente = true;
+        document.getElementById('out_texto_relatorio').innerText = document.getElementById('in_texto_relatorio').value;
+        atualizarDestaqueCampos();
+    }
+    function onDocumentoRelatorioInput() {
+        textoRelatorioEditadoManualmente = true;
+        document.getElementById('in_texto_relatorio').value = document.getElementById('out_texto_relatorio').innerText;
+        atualizarDestaqueCampos();
+    }
+    function restaurarTextoRelatorioPadrao() {
+        textoRelatorioEditadoManualmente = false;
+        const padrao = gerarTextoRelatorioPadrao();
+        document.getElementById('in_texto_relatorio').value = padrao;
+        document.getElementById('out_texto_relatorio').innerText = padrao;
+        atualizarDestaqueCampos();
+        exibirMensagem("🔄 1º Parágrafo restaurado!", "#0284c7");
+    }
+
+    // Sincronizações do 2º Parágrafo
+    function onTextoConstatacaoManualInput() {
+        textoConstatacaoEditadoManualmente = true;
+        document.getElementById('out_texto_constatacao').innerText = document.getElementById('in_texto_constatacao').value;
+        atualizarDestaqueCampos();
+    }
+    function onDocumentoConstatacaoInput() {
+        textoConstatacaoEditadoManualmente = true;
+        document.getElementById('in_texto_constatacao').value = document.getElementById('out_texto_constatacao').innerText;
+        atualizarDestaqueCampos();
+    }
+    function restaurarTextoConstatacaoPadrao() {
+        textoConstatacaoEditadoManualmente = false;
+        const padrao = gerarTextoConstatacaoPadrao();
+        document.getElementById('in_texto_constatacao').value = padrao;
+        document.getElementById('out_texto_constatacao').innerText = padrao;
+        atualizarDestaqueCampos();
+        exibirMensagem("🔄 2º Parágrafo restaurado!", "#0284c7");
+    }
+
+    // Sincronizações do 3º Parágrafo (Encaminhamento)
+    function onTextoEncaminhamentoManualInput() {
+        document.getElementById('out_texto_encaminhamento').innerText = document.getElementById('in_texto_encaminhamento').value;
+        atualizarDestaqueCampos();
+    }
+    function onDocumentoEncaminhamentoInput() {
+        document.getElementById('in_texto_encaminhamento').value = document.getElementById('out_texto_encaminhamento').innerText;
+        atualizarDestaqueCampos();
+    }
+    function restaurarTextoEncaminhamentoPadrao() {
+        document.getElementById('in_texto_encaminhamento').value = TEXTO_ENCAMINHAMENTO_PADRAO;
+        document.getElementById('out_texto_encaminhamento').innerText = TEXTO_ENCAMINHAMENTO_PADRAO;
+        atualizarDestaqueCampos();
+        exibirMensagem("🔄 Encaminhamento restaurado!", "#0284c7");
     }
 
     function toggleCampoNumero() {
@@ -843,9 +1182,7 @@
                 urlAtual.hash = "";
             }
             window.history.replaceState(null, nomeFinal, urlAtual.toString());
-        } catch (e) {
-            // Ignora caso rode em contexto restrito
-        }
+        } catch (e) {}
     }
 
     function prepararEImprimir() {
@@ -860,7 +1197,14 @@
 
     // --- SALVAR, ABRIR RASCUNHO (.JSON) E LIMPAR ---
     async function salvarRascunhoArquivo() {
-        const estadoAtual = {};
+        const estadoAtual = {
+            _textoRelatorioEditadoManualmente: textoRelatorioEditadoManualmente,
+            _textoConstatacaoEditadoManualmente: textoConstatacaoEditadoManualmente,
+            _locLinhaEditadaManualmente: locLinhaEditadaManualmente,
+            _outLocLinhaTexto: document.getElementById('out_loc_linha').innerText,
+            _outTituloDoc: document.getElementById('out_titulo_doc').innerText,
+            _outTextoEncerramento: document.getElementById('out_texto_encerramento').innerText
+        };
         camposFormulario.forEach(id => {
             estadoAtual[id] = document.getElementById(id).value;
         });
@@ -923,6 +1267,29 @@
                     }
                 });
 
+                textoRelatorioEditadoManualmente = Boolean(dados._textoRelatorioEditadoManualmente);
+                textoConstatacaoEditadoManualmente = Boolean(dados._textoConstatacaoEditadoManualmente);
+                locLinhaEditadaManualmente = Boolean(dados._locLinhaEditadaManualmente);
+
+                if (dados._outLocLinhaTexto !== undefined) {
+                    document.getElementById('out_loc_linha').innerText = dados._outLocLinhaTexto;
+                }
+                if (dados._outTituloDoc !== undefined) {
+                    document.getElementById('out_titulo_doc').innerText = dados._outTituloDoc;
+                }
+                if (dados._outTextoEncerramento !== undefined) {
+                    document.getElementById('out_texto_encerramento').innerText = dados._outTextoEncerramento;
+                }
+                if (dados.in_texto_relatorio !== undefined) {
+                    document.getElementById('out_texto_relatorio').innerText = dados.in_texto_relatorio;
+                }
+                if (dados.in_texto_constatacao !== undefined) {
+                    document.getElementById('out_texto_constatacao').innerText = dados.in_texto_constatacao;
+                }
+                if (dados.in_texto_encaminhamento !== undefined) {
+                    document.getElementById('out_texto_encaminhamento').innerText = dados.in_texto_encaminhamento;
+                }
+
                 toggleCampoNumero();
                 toggleCamposDivisas();
                 toggleBoxAlteracao();
@@ -961,6 +1328,15 @@
         document.getElementById('chk_divisa_todas').checked = true;
         document.querySelectorAll('.chk-divisa').forEach(chk => chk.checked = true);
 
+        textoRelatorioEditadoManualmente = false;
+        textoConstatacaoEditadoManualmente = false;
+        locLinhaEditadaManualmente = false;
+
+        document.getElementById('out_titulo_doc').innerText = "TERMO DE VISTORIA CIRCUNSTANCIADO - TVC";
+        document.getElementById('out_texto_encerramento').innerText = "Sendo o que tinha a relatar, OSF encerrada.";
+        document.getElementById('in_texto_encaminhamento').value = TEXTO_ENCAMINHAMENTO_PADRAO;
+        document.getElementById('out_texto_encaminhamento').innerText = TEXTO_ENCAMINHAMENTO_PADRAO;
+
         toggleCampoNumero();
         toggleCamposDivisas();
         toggleBoxAlteracao();
@@ -983,93 +1359,41 @@
 
         const dDoc = document.getElementById('in_data_doc').value;
         const dFormat = dDoc ? new Date(dDoc + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : "";
-        document.getElementById('out_data_footer').innerText = "Ji-Paraná, " + dFormat;
+        if (document.activeElement !== document.getElementById('out_data_footer')) {
+            document.getElementById('out_data_footer').innerText = "Ji-Paraná, " + dFormat;
+        }
         
-        const loteDigitado = document.getElementById('loc_lote').value.trim();
         definirNomeArquivo();
 
-        document.getElementById('out_proc').innerText = document.getElementById('in_proc').value;
-        document.getElementById('out_nome').innerText = document.getElementById('in_nome').value;
-        document.getElementById('out_assunto').innerText = document.getElementById('in_assunto').value;
-        document.getElementById('out_setor').innerText = document.getElementById('loc_setor').value;
-        document.getElementById('out_quadra').innerText = document.getElementById('loc_quadra').value;
-        document.getElementById('out_lote').innerText = loteDigitado;
-
-        const dtV = document.getElementById('rel_data').value ? new Date(document.getElementById('rel_data').value + 'T12:00:00').toLocaleDateString('pt-BR') : "___";
-        const hrV = document.getElementById('rel_hora').value ? document.getElementById('rel_hora').value.replace(':', 'h') : "___";
-        
-        const despNum = document.getElementById('desp_num').value || "___";
-        const despFls = document.getElementById('desp_fls').value || "___";
-        const despId = document.getElementById('desp_id').value || "___";
-        
-        const mapaFls = document.getElementById('mapa_fls').value || "___";
-        const mapaId = document.getElementById('mapa_id').value || "___";
-        
-        const osfNum = document.getElementById('osf_num').value || "___";
-        const osfId = document.getElementById('osf_id').value || "___";
-
-        document.getElementById('out_texto_relatorio').innerText = `Vistoria in loco realizada em ${dtV}, às ${hrV}, conforme informações do despacho Nº ${despNum} (fls. ${despFls}, ID: ${despId}) e mapa (fls. ${mapaFls}, ID: ${mapaId}), em atendimento à Ordem de Serviço Fiscal Nº ${osfNum} (ID: ${osfId}).`;
-
-        const situacao = document.getElementById('sel_situacao').value;
-        const numPredial = document.getElementById('in_num_predial').value || "___";
-        const confrontacao = document.getElementById('sel_confrontacao').value;
-        const descAlteracao = document.getElementById('in_desc_alteracao').value || "apresenta divergência em relação ao mapa oficial";
-
-        let textoSit = "";
-        switch(situacao) {
-            case "vago":
-                textoSit = "Constatou-se em campo que o lote encontra-se vago, não possuindo número predial.";
-                break;
-            case "demolido_sem":
-                textoSit = "Constatou-se em campo que o lote possui edificação demolida, não possuindo número predial.";
-                break;
-            case "demolido_com":
-                textoSit = `Constatou-se em campo que o lote possui edificação demolida, mantendo o número predial ${numPredial}.`;
-                break;
-            case "edificado_com":
-                textoSit = `Constatou-se em campo que o lote encontra-se edificado e possui o número predial ${numPredial}.`;
-                break;
-            case "edificado_sem":
-                textoSit = "Constatou-se em campo que o lote encontra-se edificado, porém sem número predial.";
-                break;
+        if (document.activeElement !== document.getElementById('out_proc')) {
+            document.getElementById('out_proc').innerText = document.getElementById('in_proc').value;
+        }
+        if (document.activeElement !== document.getElementById('out_nome')) {
+            document.getElementById('out_nome').innerText = document.getElementById('in_nome').value;
+        }
+        if (document.activeElement !== document.getElementById('out_assunto')) {
+            document.getElementById('out_assunto').innerText = document.getElementById('in_assunto').value;
         }
 
-        // Texto das Divisas Materializadas
-        const divVal = document.getElementById('sel_divisas').value;
-        let textoDivisasFinal = "";
-        if (divVal === 'NAO') {
-            textoDivisasFinal = " O lote não possui divisas materializadas.";
-        } else {
-            let selecionadas = [];
-            if (document.getElementById('chk_divisa_frente').checked) selecionadas.push("frente");
-            if (document.getElementById('chk_divisa_fundos').checked) selecionadas.push("fundos");
-            if (document.getElementById('chk_divisa_direito').checked) selecionadas.push("lado direito");
-            if (document.getElementById('chk_divisa_esquerdo').checked) selecionadas.push("lado esquerdo");
+        if (!locLinhaEditadaManualmente && document.activeElement !== document.getElementById('out_loc_linha')) {
+            document.getElementById('out_loc_linha').innerText = gerarTextoLocalizacaoPadrao();
+        }
 
-            if (selecionadas.length === 0) {
-                textoDivisasFinal = " O lote não possui divisas materializadas.";
-            } else if (selecionadas.length === 4) {
-                textoDivisasFinal = " O lote possui todas as divisas materializadas.";
-            } else {
-                let listaDivisas = "";
-                if (selecionadas.length === 1) {
-                    listaDivisas = selecionadas[0];
-                } else {
-                    const ult = selecionadas.pop();
-                    listaDivisas = selecionadas.join(", ") + " e " + ult;
-                }
-                textoDivisasFinal = ` O lote possui divisas materializadas em: ${listaDivisas}.`;
+        if (!textoRelatorioEditadoManualmente) {
+            const padraoRel = gerarTextoRelatorioPadrao();
+            document.getElementById('in_texto_relatorio').value = padraoRel;
+            if (document.activeElement !== document.getElementById('out_texto_relatorio')) {
+                document.getElementById('out_texto_relatorio').innerText = padraoRel;
             }
         }
 
-        let textoConf = "";
-        if (confrontacao === "igual") {
-            textoConf = " Verificou-se também que as medidas do lote conferem com o mapa oficial.";
-        } else {
-            textoConf = ` Verificou-se divergência em relação ao mapa oficial: ${descAlteracao}.`;
+        if (!textoConstatacaoEditadoManualmente) {
+            const padraoConst = gerarTextoConstatacaoPadrao();
+            document.getElementById('in_texto_constatacao').value = padraoConst;
+            if (document.activeElement !== document.getElementById('out_texto_constatacao')) {
+                document.getElementById('out_texto_constatacao').innerText = padraoConst;
+            }
         }
-
-        document.getElementById('out_texto_constatacao').innerText = textoSit + textoDivisasFinal + textoConf;
     }
 </script>
 
